@@ -1,0 +1,44 @@
+{
+  "emails": [
+    {
+      "id": "phish-replyto-spoof",
+      "label": "Phishing: Reply-To Spoof + DMARC Fail",
+      "raw_headers": "From: \"Microsoft 365 Security\" <security@microsoft.com>\nReply-To: support-desk@m1crosoft-verify-login.xyz\nReturn-Path: <bounce@mailer-node-88.top>\nSubject: URGENT: Your Microsoft 365 password expires in 2 hours\nAuthentication-Results: mx.campus.edu; spf=fail (sender IP 198.51.100.44 not permitted); dkim=fail; dmarc=fail (p=reject)\nDate: Mon, 14 Dec 2026 09:15:00 +0000\nMessage-ID: <994812.phish@mailer-node-88.top>",
+      "body": "Dear Staff Member,\n\nYour university Microsoft 365 account has been flagged for unusual sign-in activity and will be suspended unless you verify your credentials immediately.\n\nConfirm your account here: https://login.microsoftonline.com.verify-sso.m1crosoft-verify-login.xyz/auth/login\n\nIT Security Operations"
+    },
+    {
+      "id": "suspicious-display-name",
+      "label": "Suspicious: Display Name Brand Impersonation",
+      "raw_headers": "From: \"PayPal Billing <service@paypal.com>\" <billing.alerts.notice@gmail.com>\nReply-To: billing.alerts.notice@gmail.com\nReturn-Path: <billing.alerts.notice@gmail.com>\nSubject: Action Required: Review recent invoice #88412\nAuthentication-Results: mx.example.org; spf=pass; dkim=pass; dmarc=pass\nDate: Mon, 14 Dec 2026 10:05:00 +0000\nMessage-ID: <abc123@mail.gmail.com>",
+      "body": "Hello,\n\nPlease review your pending payment authorization before your account is temporarily limited. Visit https://bit.ly/3xVerifyInvoice to confirm."
+    },
+    {
+      "id": "safe-authenticated-email",
+      "label": "Safe: Authenticated GitHub Notification",
+      "raw_headers": "From: GitHub <notifications@github.com>\nReply-To: reply@github.com\nReturn-Path: <noreply@github.com>\nSubject: [security-lab] Pull request #42 merged\nAuthentication-Results: mx.example.org; spf=pass smtp.mailfrom=github.com; dkim=pass header.d=github.com; dmarc=pass header.from=github.com\nDate: Mon, 14 Dec 2026 11:20:00 +0000\nMessage-ID: <pr-42-merged@github.com>",
+      "body": "Hi team,\n\nPull request #42 has been merged into main. View the commit diff at https://github.com/octocat/Hello-World/pulls for details."
+    }
+  ],
+  "urls": [
+    {
+      "id": "phish-punycode",
+      "label": "Phishing: Punycode Homograph + Credential Path",
+      "url": "https://xn--pypal-4ve.com/signin/verify-account?urgent=true"
+    },
+    {
+      "id": "phish-ip-literal",
+      "label": "Phishing: Raw IPv4 Literal Login",
+      "url": "http://198.51.100.77:8080/owa/auth/logon.aspx?verify=password"
+    },
+    {
+      "id": "phish-typosquat",
+      "label": "Phishing: Brand Typosquat + Subdomain Spoof",
+      "url": "https://login.microsoftonline.com.auth-portal.m1crosoft-secure.top/sso/update"
+    },
+    {
+      "id": "safe-https",
+      "label": "Safe: Legitimate HTTPS Documentation",
+      "url": "https://docs.python.org/3/library/email.parser.html"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+services:
+  phishing-platform:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: phishing-awareness-platform
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env.example
+    volumes:
+      - sqlite_data:/app/db
+    environment:
+      - DATABASE_URL=sqlite:////app/db/phishing_platform.db
+    restart: unless-stopped
+
+volumes:
+  sqlite_data:

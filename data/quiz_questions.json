@@ -1,0 +1,152 @@
+[
+  {
+    "id": "q1-reply-to-mismatch",
+    "category": "Email Headers",
+    "difficulty": "Beginner",
+    "prompt": "You receive an email claiming to be from University IT Helpdesk asking you to reset your SSO password. Inspect the headers below. What is the primary red flag?",
+    "artifact": "From: IT Helpdesk <support@campus-portal.edu>\nReply-To: helpdesk-reset@campus-verify-sso.xyz\nReturn-Path: <bounce@campus-verify-sso.xyz>\nAuthentication-Results: spf=fail; dkim=none; dmarc=fail",
+    "options": [
+      "The email uses standard SMTP ports instead of IMAP",
+      "Reply-To and Return-Path point to an unrelated .xyz domain and SPF/DMARC failed",
+      "The display name contains spaces between IT and Helpdesk",
+      "DKIM is optional for password reset notifications"
+    ],
+    "correct_option_index": 1,
+    "explanation": "A mismatch between the visible From domain (campus-portal.edu) and the Reply-To/Return-Path domain (campus-verify-sso.xyz), combined with SPF and DMARC failures, indicates spoofed sender headers designed to route replies and credentials to an attacker-controlled domain."
+  },
+  {
+    "id": "q2-punycode-homograph",
+    "category": "URL Analysis",
+    "difficulty": "Intermediate",
+    "prompt": "A staff member forwards a link to what looks like the Microsoft login page, but your browser address bar resolves it to https://xn--mcrosoft-21a.com/auth/login. What attack technique is being used?",
+    "artifact": "URL: https://xn--mcrosoft-21a.com/auth/login",
+    "options": [
+      "DNS-over-HTTPS caching error",
+      "IDN homograph attack encoded in Punycode (xn--)",
+      "Legitimate regional CDN localization",
+      "TLS certificate pinning fallback"
+    ],
+    "correct_option_index": 1,
+    "explanation": "The 'xn--' prefix indicates an Internationalized Domain Name (IDN) encoded in Punycode. Attackers substitute visually similar Unicode characters (such as Cyrillic or accented Latin letters) to impersonate trusted brands."
+  },
+  {
+    "id": "q3-subdomain-deception",
+    "category": "URL Analysis",
+    "difficulty": "Intermediate",
+    "prompt": "Examine the following URL sent in an urgent payroll update email. Which domain actually owns and hosts this page?",
+    "artifact": "https://login.microsoftonline.com.sso-portal.secure-auth-check.top/oauth2/authorize",
+    "options": [
+      "microsoftonline.com",
+      "login.microsoftonline.com",
+      "secure-auth-check.top",
+      "sso-portal.com"
+    ],
+    "correct_option_index": 2,
+    "explanation": "In a URL, the true registrable domain sits immediately before the first single slash (after stripping subdomains). Here, 'login.microsoftonline.com.sso-portal' are all subdomains under 'secure-auth-check.top'."
+  },
+  {
+    "id": "q4-ip-literal-url",
+    "category": "URL Analysis",
+    "difficulty": "Beginner",
+    "prompt": "Why should http://185.199.108.45/webmail/login.php immediately be treated as high risk when received in a corporate invoice email?",
+    "artifact": "http://185.199.108.45/webmail/login.php",
+    "options": [
+      "Legitimate enterprise webmail services rarely serve login pages over raw IP literals and unencrypted HTTP",
+      "IPv4 addresses cannot be routed over the public internet",
+      "PHP files cannot render HTML forms safely",
+      "Port 80 is reserved exclusively for internal DNS traffic"
+    ],
+    "correct_option_index": 0,
+    "explanation": "Serving a credential page directly from a raw IPv4 literal over unencrypted HTTP avoids domain reputation checks and lacks TLS identity validation—a classic phishing pattern."
+  },
+  {
+    "id": "q5-display-name-spoof",
+    "category": "Social Engineering",
+    "difficulty": "Beginner",
+    "prompt": "An executive receives an email reading: From: \"PayPal Security Team <security@paypal.com>\" <alerts.billing99@gmail.com>. Which statement is accurate?",
+    "artifact": "From: \"PayPal Security Team <security@paypal.com>\" <alerts.billing99@gmail.com>\nSubject: Urgent: Account limited - verify within 2 hours",
+    "options": [
+      "The email was genuinely sent from paypal.com because security@paypal.com appears in the header",
+      "It is display-name spoofing: the actual sender address is alerts.billing99@gmail.com",
+      "Gmail automatically proxies official PayPal security alerts",
+      "The email is safe as long as it contains no attachments"
+    ],
+    "correct_option_index": 1,
+    "explanation": "Attackers often place a trusted email address or brand inside the quoted display name while sending from a free webmail account (<alerts.billing99@gmail.com>). Always inspect the actual angle-bracketed email address."
+  },
+  {
+    "id": "q6-spf-dkim-dmarc",
+    "category": "Email Authentication",
+    "difficulty": "Advanced",
+    "prompt": "An incoming message shows: spf=pass (sender IP authorized for mailer-bounce.net), dkim=pass (d=mailer-bounce.net), dmarc=fail (p=reject, header.from=acme-bank.com). Why did DMARC fail even though SPF and DKIM passed?",
+    "artifact": "From: alerts@acme-bank.com\nReturn-Path: <bounces@mailer-bounce.net>\nAuthentication-Results: spf=pass smtp.mailfrom=mailer-bounce.net; dkim=pass header.d=mailer-bounce.net; dmarc=fail (p=reject) header.from=acme-bank.com",
+    "options": [
+      "DMARC requires identifier alignment between the visible From domain and either the SPF or DKIM domain",
+      "DMARC cannot pass when both SPF and DKIM are present",
+      "The recipient server disabled TLS encryption",
+      "acme-bank.com has an expired SSL certificate"
+    ],
+    "correct_option_index": 0,
+    "explanation": "DMARC enforces domain alignment: the domain in the visible From header (acme-bank.com) must align with the SPF Return-Path domain or the DKIM d= signing domain. Without alignment, an attacker can pass SPF/DKIM for their own domain while spoofing From."
+  },
+  {
+    "id": "q7-userinfo-at-trick",
+    "category": "URL Analysis",
+    "difficulty": "Advanced",
+    "prompt": "Which host will the browser actually connect to when a user clicks https://accounts.google.com@auth-verify-node.ru/signin?",
+    "artifact": "https://accounts.google.com@auth-verify-node.ru/signin",
+    "options": [
+      "accounts.google.com",
+      "google.com",
+      "auth-verify-node.ru",
+      "The browser blocks all URLs containing periods before @"
+    ],
+    "correct_option_index": 2,
+    "explanation": "In URI syntax (RFC 3986), text before '@' in the authority section is treated as userinfo (username), while the actual target host follows '@'. Here, the browser connects to auth-verify-node.ru."
+  },
+  {
+    "id": "q8-benign-https",
+    "category": "Threat Triage",
+    "difficulty": "Beginner",
+    "prompt": "A colleague asks if https://docs.python.org/3/library/email.parser.html is safe to open. Which assessment is most accurate?",
+    "artifact": "URL: https://docs.python.org/3/library/email.parser.html",
+    "options": [
+      "Phishing because it contains three subdomains",
+      "Suspicious because it references email parsing",
+      "Low risk / Safe: uses HTTPS, official python.org domain, no punycode, IP literal, or credential deception",
+      "Phishing because .org domains cannot host technical documentation"
+    ],
+    "correct_option_index": 2,
+    "explanation": "The URL uses HTTPS on the legitimate python.org domain with clean hierarchical paths and zero deceptive indicators (no punycode, no typosquatting, no IP literal, no credential-harvesting query parameters)."
+  },
+  {
+    "id": "q9-typosquatting-lookalike",
+    "category": "URL Analysis",
+    "difficulty": "Intermediate",
+    "prompt": "Which indicator in https://www.paypa1-security-center.com/verify-card signals a lookalike phishing domain?",
+    "artifact": "https://www.paypa1-security-center.com/verify-card",
+    "options": [
+      "Use of the www subdomain",
+      "Digit substitution ('1' for 'l' in paypa1) combined with combo-squatting ('-security-center') and credential path",
+      "Use of hyphens in the path segment",
+      "Use of HTTPS encryption"
+    ],
+    "correct_option_index": 1,
+    "explanation": "Replacing 'l' with '1' (homoglyph substitution) and appending trust keywords like '-security-center' is classic typosquatting/combo-squatting. HTTPS only encrypts traffic to the attacker's server—it does not guarantee site legitimacy."
+  },
+  {
+    "id": "q10-bec-urgency",
+    "category": "Social Engineering",
+    "difficulty": "Intermediate",
+    "prompt": "An email asks Finance to bypass standard invoice approval and wire funds immediately because 'the CEO is in a confidential board meeting and cannot take calls.' Which red flag pattern is this?",
+    "artifact": "Subject: URGENT CONFIDENTIAL - Wire Transfer Needed Before 3 PM\nBody: Please process $48,500 immediately. Do not call me as I am in a closed board session.",
+    "options": [
+      "Business Email Compromise (BEC) leveraging artificial urgency and authority to bypass verification",
+      "Automated DKIM key rotation notice",
+      "Standard SaaS subscription renewal reminder",
+      "DNS propagation delay alert"
+    ],
+    "correct_option_index": 0,
+    "explanation": "BEC attacks manufacture urgency, secrecy, and authority ('CEO in a board meeting, don't call') specifically to prevent out-of-band verification. Always verify payment changes via a known trusted phone number."
+  }
+]

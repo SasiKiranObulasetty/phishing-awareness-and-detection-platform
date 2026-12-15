@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phishing Awareness &amp; Detection Platform</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <div class="brand-shield" aria-hidden="true">SOC</div>
+        <div>
+          <h1>Phishing Awareness &amp; Detection Platform</h1>
+          <p class="subtitle">RFC Header Forensics · URL Typosquatting &amp; Lexical Scorer · Interactive Awareness Lab</p>
+        </div>
+      </div>
+      <div class="status-pill" id="health-status">
+        <span class="dot" id="health-dot"></span>
+        <span id="health-text">Checking engine...</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="container nav-tabs" aria-label="Primary Modules">
+    <button class="tab-btn active" data-tab="email-tab">Email Header Analyzer</button>
+    <button class="tab-btn" data-tab="url-tab">URL Risk Scanner</button>
+    <button class="tab-btn" data-tab="history-tab">Inspection History</button>
+    <button class="tab-btn" data-tab="quiz-tab">Phishing Awareness Quiz</button>
+  </nav>
+
+  <main class="container main-grid">
+    <!-- Left Workspace Column -->
+    <section class="workspace-col">
+      <!-- EMAIL ANALYZER TAB -->
+      <div id="email-tab" class="tab-panel active">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>RFC Email Header &amp; Lure Analyzer</h2>
+              <p class="muted">Detect From vs Reply-To/Return-Path spoofing, SPF/DKIM/DMARC failures, display-name impersonation, and malicious embedded links.</p>
+            </div>
+          </div>
+
+          <div class="sample-bar">
+            <span class="sample-label">Load Sample:</span>
+            <div id="email-samples" class="sample-chips"></div>
+          </div>
+
+          <form id="email-form" class="stack-form">
+            <label for="raw-headers">Raw RFC 5322 Email Headers</label>
+            <textarea
+              id="raw-headers"
+              rows="7"
+              placeholder="From: &quot;IT Security&quot; &lt;security@campus.edu&gt;&#10;Reply-To: verify@campus-reset.xyz&#10;Return-Path: &lt;bounce@mailer.top&gt;&#10;Subject: URGENT: Password expires today&#10;Authentication-Results: spf=fail; dkim=none; dmarc=fail"
+            ></textarea>
+
+            <details class="optional-fields">
+              <summary>Optional Field Overrides (if not using raw headers)</summary>
+              <div class="two-col">
+                <div>
+                  <label for="from-header">From</label>
+                  <input id="from-header" type="text" placeholder="security@example.com" />
+                </div>
+                <div>
+                  <label for="reply-to">Reply-To</label>
+                  <input id="reply-to" type="text" placeholder="reply@suspicious.xyz" />
+                </div>
+                <div>
+                  <label for="return-path">Return-Path</label>
+                  <input id="return-path" type="text" placeholder="bounce@mailer.top" />
+                </div>
+                <div>
+                  <label for="auth-results">Authentication-Results</label>
+                  <input id="auth-results" type="text" placeholder="spf=fail; dkim=fail; dmarc=fail" />
+                </div>
+              </div>
+              <div>
+                <label for="email-subject">Subject</label>
+                <input id="email-subject" type="text" placeholder="Urgent: Account verification required" />
+              </div>
+            </details>
+
+            <label for="email-body">Email Body Text (optional, used for lure &amp; embedded URL scanning)</label>
+            <textarea
+              id="email-body"
+              rows="5"
+              placeholder="Paste email body text containing any suspicious call-to-action or URLs..."
+            ></textarea>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary">Analyze Email Threat</button>
+              <button type="button" id="clear-email-btn" class="btn btn-ghost">Clear</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- URL ANALYZER TAB -->
+      <div id="url-tab" class="tab-panel">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>URL Lexical &amp; Lookalike Risk Scanner</h2>
+              <p class="muted">Inspect URLs for Punycode (<code>xn--</code>), raw IP literals, brand typosquatting, subdomain spoofing, <code>@</code> userinfo deception, and high-risk TLDs.</p>
+            </div>
+          </div>
+
+          <div class="sample-bar">
+            <span class="sample-label">Load Sample:</span>
+            <div id="url-samples" class="sample-chips"></div>
+          </div>
+
+          <form id="url-form" class="stack-form">
+            <label for="url-input">Target URL</label>
+            <div class="inline-input">
+              <input
+                id="url-input"
+                type="text"
+                placeholder="https://xn--pypal-4ve.com/signin/verify-account"
+                required
+              />
+              <button type="submit" class="btn btn-primary">Scan URL</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- HISTORY TAB -->
+      <div id="history-tab" class="tab-panel">
+        <div class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Analysis History</h2>
+              <p class="muted">Audit previously scanned emails and URLs stored in SQLite.</p>
+            </div>
+            <div class="filter-group">
+              <select id="history-type-filter" aria-label="Filter by type">
+                <option value="">All Types</option>
+                <option value="email">Email</option>
+                <option value="url">URL</option>
+              </select>
+              <select id="history-verdict-filter" aria-label="Filter by verdict">
+                <option value="">All Verdicts</option>
+                <option value="Phishing">Phishing</option>
+                <option value="Suspicious">Suspicious</option>
+                <option value="Safe">Safe</option>
+              </select>
+              <button id="refresh-history-btn" class="btn btn-ghost" type="button">Refresh</button>
+            </div>
+          </div>
+          <div id="history-list" class="history-list">
+            <p class="muted">Loading history...</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- QUIZ TAB -->
+      <div id="quiz-tab" class="tab-panel">
+        <div class="card">
+          <div class="card-header row-between">
+            <div>
+              <h2>Phishing Awareness Training Quiz</h2>
+              <p class="muted">Test your ability to spot spoofed email headers, punycode homographs, and social engineering lures.</p>
+            </div>
+            <span id="quiz-progress-badge" class="badge badge-info">0 / 0 Answered</span>
+          </div>
+
+          <div class="quiz-setup">
+            <div class="inline-input">
+              <input id="participant-name" type="text" placeholder="Your Name or Analyst Handle" value="SOC Trainee" />
+              <button id="reload-quiz-btn" class="btn btn-ghost" type="button">Reset Quiz</button>
+            </div>
+          </div>
+
+          <div id="quiz-container" class="quiz-container">
+            <p class="muted">Loading quiz scenarios...</p>
+          </div>
+
+          <div class="form-actions" id="quiz-submit-row">
+            <button id="submit-quiz-btn" class="btn btn-primary" type="button">Submit &amp; Grade Quiz</button>
+          </div>
+
+          <div id="quiz-result-box" class="quiz-result hidden"></div>
+
+          <div class="attempts-section">
+            <h3>Recent Training Scores</h3>
+            <div id="quiz-attempts-list" class="attempts-list">
+              <p class="muted">No attempts recorded yet.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Risk Meter & Indicator Breakdown Column -->
+    <aside class="results-col">
+      <div class="card sticky-panel">
+        <div class="card-header row-between">
+          <h2>Threat Assessment</h2>
+          <span id="verdict-pill" class="badge badge-neutral">Awaiting Input</span>
+        </div>
+
+        <!-- SVG Semicircle Risk Meter -->
+        <div class="risk-meter-wrap">
+          <svg class="risk-gauge" viewBox="0 0 220 130" role="img" aria-label="Threat Risk Meter">
+            <path
+              d="M 20 110 A 90 90 0 0 1 200 110"
+              fill="none"
+              stroke="#1e293b"
+              stroke-width="16"
+              stroke-linecap="round"
+            />
+            <path
+              id="gauge-arc"
+              d="M 20 110 A 90 90 0 0 1 200 110"
+              fill="none"
+              stroke="#38bdf8"
+              stroke-width="16"
+              stroke-linecap="round"
+              stroke-dasharray="282.74"
+              stroke-dashoffset="282.74"
+            />
+            <text id="gauge-score" x="110" y="92" text-anchor="middle" class="gauge-score">--</text>
+            <text x="110" y="112" text-anchor="middle" class="gauge-sub">THREAT SCORE / 100</text>
+          </svg>
+          <div class="scale-legend">
+            <span class="leg-safe">0–29 Safe</span>
+            <span class="leg-susp">30–64 Suspicious</span>
+            <span class="leg-phish">65–100 Phishing</span>
+          </div>
+        </div>
+
+        <div id="error-banner" class="alert-error hidden"></div>
+
+        <div id="analysis-empty" class="empty-state">
+          <p>Run an Email Header or URL scan—or pick a sample case—to inspect the live Risk Meter, itemized indicators, and SOC remediation guidance.</p>
+        </div>
+
+        <div id="analysis-details" class="analysis-details hidden">
+          <div id="metadata-grid" class="metadata-grid"></div>
+
+          <div class="section-block">
+            <h3>Indicator Breakdown</h3>
+            <div id="indicators-list" class="indicators-list"></div>
+          </div>
+
+          <div id="embedded-urls-section" class="section-block hidden">
+            <h3>Embedded URLs Scanned</h3>
+            <div id="embedded-urls-list" class="embedded-list"></div>
+          </div>
+
+          <div class="section-block">
+            <h3>Recommended Actions</h3>
+            <ul id="recommendations-list" class="recs-list"></ul>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
